@@ -1,5 +1,5 @@
 import { esc, parseNum, summary, history, nextDay, weekStart, weekCount, cmp, WATER_GOAL, waterOn, addWater, emptyState, cleanState, encodePlan, decodePlan } from './logic.js';
-import { EX, MUSCLES, CARDIO, TEMPLATES, ING, TIPS, target } from './data.js';
+import { EX, HOW, MUSCLES, CARDIO, TEMPLATES, ING, TIPS, target } from './data.js';
 import { RECIPES, GROUPS, nutrition, SOURCES } from './recipes.js';
 import { T, CHEERS } from './i18n.js';
 
@@ -32,6 +32,12 @@ const df = (ms, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new
 const isoDay = ms => { const d = new Date(ms); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
 const muscle = m => t(m === 'back' ? 'back_m' : m);
 const exName = id => EX[id]?.[S.lang] ?? S.custom.find(c => c.id === id)?.name ?? '?';
+// Erklärung zum Aufklappen; eigene Übungen haben keine
+const how = (id, key, summary = t('technique')) => {
+  if (!HOW[id]) return '';
+  const [start, move, mistake] = HOW[id][S.lang];
+  return `<details class="how" id="h-${key}"><summary>${summary}</summary><dl>${[['howStart', start], ['howMove', move], ['howCue', EX[id].hint[S.lang]], ['howMistake', mistake]].map(([k, v]) => `<dt>${t(k)}</dt><dd>${v}</dd>`).join('')}</dl><p><small>${t('howSafe')}</small></p></details>`;
+};
 const setText = s => s.kg ? `${nf(s.kg)} kg × ${s.reps}` : `${s.reps} ${t('reps')}`;
 const delta = (a, b) => a.kg !== b.kg ? `${a.kg > b.kg ? '+' : '−'}${nf(Math.abs(a.kg - b.kg))} kg` : `${a.reps > b.reps ? '+' : '−'}${Math.abs(a.reps - b.reps)} ${t('reps')}`;
 
@@ -106,7 +112,7 @@ V.template = id => {
   const x = TEMPLATES.find(p => p.id === id);
   if (!x) return missing();
   return `${h1(x[S.lang])}<p class="lead">${x.info[S.lang]}</p>
-    ${x.days.map(d => `<section class="panel"><h2>${d[S.lang]}</h2><ul class="plain">${d.exs.map(e => { const g = target(e); return `<li><span>${esc(exName(e))}</span><small>${g.sets} × ${g.reps}</small></li>`; }).join('')}</ul></section>`).join('')}
+    ${x.days.map((d, di) => `<section class="panel"><h2>${d[S.lang]}</h2><ul class="plain">${d.exs.map((e, i) => { const g = target(e); return `<li>${how(e, `${di}-${i}`, `<b>${esc(exName(e))}</b><small>${g.sets} × ${g.reps}</small>`)}</li>`; }).join('')}</ul></section>`).join('')}
     ${btn('use', t('usePlan'), 'primary', id)}`;
 };
 
@@ -122,6 +128,7 @@ V.plan = id => {
       ${d.items.length ? '' : `<p class="muted">${t('emptyDay')}</p>`}
       ${d.items.map((it, i) => `<div class="edit"><div class="head"><b>${esc(exName(it.ex))}</b>
         ${i ? iconBtn('moveUp', 'up', `${t('up')}: ${exName(it.ex)}`, `${di}:${i}`) : ''}${i < d.items.length - 1 ? iconBtn('moveDown', 'down', `${t('down')}: ${exName(it.ex)}`, `${di}:${i}`) : ''}${iconBtn('delItem', 'x', `${t('remove')}: ${exName(it.ex)}`, `${di}:${i}`)}</div>
+        ${how(it.ex, `${di}-${i}`)}
         <div class="three">
         <label>${t('sets')}<input id="s${di}-${i}" inputmode="numeric" data-p="sets:${di}:${i}" value="${it.sets}"></label>
         <label>${t('reps')}<input id="r${di}-${i}" data-p="reps:${di}:${i}" value="${esc(it.reps)}" maxlength="20"></label>
@@ -142,10 +149,10 @@ V.workout = () => {
   if (!c) return missing();
   return `${h1(esc(c.name))}
     ${c.items.map((it, i) => {
-      const past = history(S.log, it.ex).at(-1), hint = EX[it.ex]?.hint[S.lang];
+      const past = history(S.log, it.ex).at(-1);
       return `<section class="panel${it.sets.every(s => s.done) ? ' complete' : ''}"><h2>${esc(exName(it.ex))}</h2>
         <p class="muted">${it.sets.length} × ${esc(it.target)}. ${past ? `${t('last')}: <b>${setText(past.best)}</b>` : t('firstTime')}</p>
-        ${hint ? `<details id="h${i}"><summary>${t('technique')}</summary><p>${hint}</p></details>` : ''}
+        ${how(it.ex, i)}
         ${setHead}<span>${t('kg')}</span><span>${t('reps')}</span><span></span></div>
         ${it.sets.map((s, j) => `<div class="set${s.done ? ' done' : ''}"><span>${j + 1}</span>${setInputs(s, `${i}-${j}`, j + 1)}
           <button type="button" id="c-${i}-${j}" class="tick" data-a="tick" data-arg="${i}-${j}" aria-pressed="${s.done}" aria-label="${t('set')} ${j + 1}: ${t('done')}">${icon('check')}</button></div>`).join('')}

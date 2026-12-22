@@ -62,7 +62,12 @@ kg|kg|kg
 done|Erledigt|Hecho
 last|Letztes Mal|La última vez
 firstTime|Erstes Mal: Such dir ein Gewicht, das sich sauber bewegen lässt.|Primera vez: elige un peso que puedas mover con buena técnica.
-technique|Technik|Técnica
+technique|So geht die Übung|Cómo se hace
+howStart|Start|Posición inicial
+howMove|Ablauf|Movimiento
+howCue|Merke|Recuerda
+howMistake|Häufiger Fehler|Error común
+howSafe|Atme beim Anstrengen aus. Bei stechendem Schmerz brich die Übung ab.|Saca el aire al hacer el esfuerzo. Si sientes un dolor punzante, detente.
 addSet|Satz hinzufügen|Agregar serie
 finish|Training beenden|Terminar entrenamiento
 finishQ|Nicht abgehakte Sätze werden nicht gespeichert. Trotzdem beenden? Offen:|Las series sin marcar no se guardan. ¿Terminar de todos modos? Pendientes:
